@@ -1,4 +1,5 @@
 Bot_cripto
+
 Monitor de criptomoedas desenvolvido em Python que acompanha o top 15 principais moedas do mercado utilizando a API da CoinGecko.
 
 O sistema realiza verificações periódicas, monitora a variação dos preços e envia alertas automáticos em situações importantes.
