@@ -53,12 +53,8 @@
   function showForgot() {
     app.innerHTML = shell(`
       <h1 style="font-size:20px;margin-bottom:6px">Redefinir senha</h1>
-      <p class="muted" style="margin:0 0 20px">Informe o e-mail cadastrado. Se ele existir, geraremos um link de redefinição válido por 1 hora.</p>
+      <p class="muted" style="margin:0 0 20px">Informe o e-mail cadastrado. Se ele existir, geraremos um link válido por 1 hora, que o administrador do sistema pode lhe passar.</p>
       <div class="login-error" id="forgotMsg" role="alert"></div>
-      <div id="forgotResult" style="display:none;margin-bottom:14px">
-        <p class="muted small" style="margin:0 0 8px">Modo de desenvolvimento: o link gerado aparece abaixo (em produção ele seria enviado por e-mail).</p>
-        <p style="margin:0;word-break:break-all"><a href="#" id="resetLink"></a></p>
-      </div>
       <form id="forgotForm" novalidate>
         <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required autofocus></div>
         <button class="btn primary" type="submit" style="width:100%">Gerar link de redefinição</button>
@@ -73,16 +69,9 @@
       try {
         const data = await RB.api.post('/auth/forgot-password', { email: form.email.value.trim() });
         btn.disabled = false; btn.textContent = 'Gerar link de redefinição';
-        if (data.resetUrl) {
-          const link = app.querySelector('#resetLink');
-          link.href = data.resetUrl;
-          link.textContent = data.resetUrl;
-          app.querySelector('#forgotResult').style.display = 'block';
-        } else {
-          const msg = app.querySelector('#forgotMsg');
-          msg.textContent = data.message;
-          msg.classList.add('show');
-        }
+        const msg = app.querySelector('#forgotMsg');
+        msg.textContent = data.message;
+        msg.classList.add('show');
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Gerar link de redefinição';
         const msg = app.querySelector('#forgotMsg');

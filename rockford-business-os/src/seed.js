@@ -57,6 +57,7 @@ const LEADS = [
 async function seed() {
   const count = db.get('SELECT COUNT(*) AS n FROM users').n;
   if (count > 0) return false;
+  config.requireInProduction(['SEED_USER_PASSWORD', 'JOAO_PASSWORD']);
 
   // Grava o arquivo do banco uma única vez ao final (evita ~100 escritas).
   db.setDeferPersist(true);

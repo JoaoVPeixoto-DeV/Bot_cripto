@@ -22,6 +22,7 @@ const { ValidationError } = require('./src/validation');
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -51,7 +52,7 @@ function createApp() {
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: config.isProduction,
       maxAge: 8 * 60 * 60 * 1000,
     },
   }));
@@ -109,6 +110,7 @@ function createApp() {
 }
 
 async function start(port = config.port) {
+  config.requireInProduction(['SESSION_SECRET']);
   await db.init();
   const seeded = await seed();
   if (seeded) console.log('[seed] Banco inicializado com dados de demonstração.');

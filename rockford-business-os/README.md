@@ -13,7 +13,7 @@ projetos, financeiro, tarefas e propostas em um único ambiente.
 ```bash
 cd rockford-business-os
 npm install
-cp .env.example .env   # ajuste SESSION_SECRET e a senha de seed
+cp .env.example .env   # ajuste SESSION_SECRET e as senhas ANTES do primeiro npm start
 ```
 
 ## Execução
@@ -37,17 +37,40 @@ dados de demonstração (empresas fictícias brasileiras, valores em reais, data
 | Beatriz Lima (funcionária) | beatriz@rockford.dev | `rockford2026` |
 
 As senhas vêm das variáveis `SEED_USER_PASSWORD` e `JOAO_PASSWORD`
-(padrão `rockford2026`). **Troque-as antes de usar fora de demonstração** e
-defina um `SESSION_SECRET` próprio.
+(padrão `rockford2026`), lidas do `.env` ou do ambiente. Elas só valem quando o
+banco é criado: depois disso, use **Alterar senha** no topo da tela. Com
+`NODE_ENV=production`, o servidor **não inicia** se `SESSION_SECRET` ou as senhas
+estiverem ausentes ou com o valor de exemplo.
 
 ### Esqueci minha senha (autossuficiente)
 
 Na tela de login, **“Esqueci minha senha”** gera um link de redefinição válido
-por 1 hora e de uso único. Em desenvolvimento o link aparece na própria tela
-(após informar o e-mail); em produção, o mesmo link deve ser enviado por e-mail
-— o endpoint já gera o token, só falta o envio (integração pendente).
-Quem está logado também pode usar **Trocar senha** no menu do usuário.
+por 1 hora e de uso único. O link aparece **somente no terminal/log do servidor**
+(linha `[reset]`), nunca na tela, para que um visitante não consiga tomar a conta
+de outra pessoa. O administrador repassa o link; o envio por e-mail é uma
+integração pendente.
+Quem está logado também pode usar **Alterar senha** no topo da tela.
 Nenhuma redefinição precisa passar pelo assistente.
+
+## Publicar na internet (Render)
+
+O arquivo `render.yaml`, na raiz do repositório, já traz toda a configuração.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/JoaoVPeixoto-DeV/Bot_cripto)
+
+1. Clique no botão, entre com sua conta do Render e confirme.
+2. Abra o serviço criado: o endereço público aparece no topo da página.
+3. Em **Environment**, copie `JOAO_PASSWORD`: é a senha do administrador.
+
+**No plano grátis os dados não ficam salvos.** O site dorme após 15 minutos sem
+visitas e volta com os dados de demonstração. Para uso real, siga os comentários do
+`render.yaml` (plano pago com disco). Domínio próprio: **Settings → Custom Domains**.
+
+| Variável | Para que serve |
+|---|---|
+| `NODE_ENV=production` | Cookie só por HTTPS e recusa de segredos de exemplo |
+| `TRUST_PROXY=1` | Obrigatória atrás de HTTPS por proxy; sem ela ninguém consegue entrar |
+| `CLIENT_IP_HEADER` | Cabeçalho com o IP do visitante, para o rate limit. Só use se a hospedagem sobrescreve esse cabeçalho |
 
 ## Funcionalidades
 
@@ -109,7 +132,7 @@ server.js            bootstrap (DB → seed → Express)
 src/                 config, db, seed, validation, auth, routes/ (1 por módulo)
 public/              11 páginas .html (multi-página: sidebar abre página real)
                      css/main.css · js/ (shell, api, utils, components, views/)
-tests/api.test.js    35 testes automatizados
+tests/               39 testes automatizados (API, configuração e produção)
 docs/arquitetura.md  análise, decisões, schema, riscos
 ```
 
@@ -128,13 +151,13 @@ A arquitetura completa está em [`docs/arquitetura.md`](docs/arquitetura.md).
   para PostgreSQL (a camada `src/db.js` isola o acesso).
 - **Sessões em memória**: reiniciar o servidor encerra as sessões ativas.
 - **Sem envio de e-mail** (confirmações, lembretes) e **sem integração bancária** —
-  deliberado nesta versão. O fluxo de “esqueci minha senha” já gera o token e o
-  link; falta apenas o transporte por e-mail (em produção).
+  deliberado nesta versão. O link de “esqueci minha senha” sai no log do servidor
+  até existir o envio por e-mail.
 - **Sem conversão automática lead → cliente → projeto**: o fluxo é explícito, pelo operador.
 - **Sem upload de arquivos**: propostas são texto; sem anexos.
 - **Papéis**: há dois níveis — administrador (gestão de usuários) e funcionário
   (opera os módulos). Não há permissões finas por módulo.
 - **Pesquisa de design do Pinterest**: o site bloqueou a leitura (HTTP 403); a
   referência visual usou Vercel, Apple e Figma (além de Linear/Stripe/Attio).
-- Testes cobrem a **API** (35 testes); não há testes E2E do navegador (a UI foi
+- Testes cobrem a **API** e a configuração (39 testes); não há testes E2E do navegador (a UI foi
   verificada por inspeção de sintaxe/HTML e requisições HTTP reais).

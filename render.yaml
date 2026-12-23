@@ -1,0 +1,33 @@
+# Publicação do Rockford Business OS no Render (https://render.com/docs/blueprint-spec).
+# Os segredos são gerados pelo Render; veja-os no painel, em "Environment".
+services:
+  - type: web
+    name: rockford-os # vira https://rockford-os.onrender.com, se o nome estiver livre
+    runtime: node
+    region: virginia
+    plan: free # grátis: os dados voltam ao exemplo sempre que o site reinicia
+    rootDir: rockford-business-os
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.3
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SEED_USER_PASSWORD
+        generateValue: true
+      - key: JOAO_PASSWORD
+        generateValue: true
+    # Para guardar dados de verdade: troque "plan: free" por "plan: 0.5c-512mb" (pago),
+    # descomente o disco abaixo e adicione DB_PATH=/var/data/rockford.db em envVars.
+    # disk:
+    #   name: dados
+    #   mountPath: /var/data
+    #   sizeGB: 1
