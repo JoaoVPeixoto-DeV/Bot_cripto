@@ -1,0 +1,24 @@
+{
+  "name": "rockford-business-os",
+  "version": "1.0.0",
+  "description": "Sistema interno de gestão comercial e operacional da Rockford (CRM, prospecção, projetos, financeiro, tarefas e propostas).",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "sql.js": "^1.8.0"
+  }
+}
