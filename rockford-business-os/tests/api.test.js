@@ -339,6 +339,26 @@ describe('cadastro do João e redefinição de senha', () => {
     assert.equal(login.status, 200);
   });
 
+  test('forgot-password funciona mesmo com sessão ativa (sem header CSRF)', async () => {
+    // Regressão: a tela de login não tem token CSRF; se a pessoa ainda tem
+    // cookie de sessão, o POST não pode cair no 403 de CSRF.
+    const joao = await loginAs('joaoovpeixoto@gmail.com', 'rockford2026');
+    assert.equal(joao.status, 200);
+    const res = await fetch(base + '/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: joao.cookie },
+      body: JSON.stringify({ email: 'joaoovpeixoto@gmail.com' }),
+    });
+    assert.equal(res.status, 200);
+    // E o CSRF continua valendo para endpoints protegidos com sessão ativa.
+    const protectedRes = await fetch(base + '/api/clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: joao.cookie },
+      body: JSON.stringify({ name: 'Sem CSRF', company: 'X', email: 'x@x.com' }),
+    });
+    assert.equal(protectedRes.status, 403);
+  });
+
   test('change-password exige senha atual correta', async () => {
     const bad = await req('POST', '/api/auth/change-password', { currentPassword: 'errada', newPassword: 'senhaNova456' });
     assert.equal(bad.status, 401);

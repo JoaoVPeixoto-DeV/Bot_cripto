@@ -74,12 +74,20 @@ function ensureCsrfToken(req) {
   return req.session.csrfToken;
 }
 
+// Endpoints públicos de auth: independem da sessão (login regenera a
+// sessão; esqueci minha senha/redefinição usam token; logout só destrói).
+// Eximir do CSRF evita o 403 quando a pessoa ainda tem uma sessão ativa
+// e abre a tela de login (que não possui token CSRF para enviar).
+const PUBLIC_AUTH_PATHS = new Set([
+  '/api/auth/login', '/api/auth/logout',
+  '/api/auth/forgot-password', '/api/auth/reset-password',
+]);
+
 function csrfProtection(req, res, next) {
   const method = (req.method || 'GET').toUpperCase();
   if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return next();
-  // Endpoints públicos de auth (login, esqueci minha senha, redefinição)
-  // não têm sessão ainda; o cookie SameSite=lax já dificulta CSRF aqui.
-  // Qualquer requisição mutável com sessão exige o token.
+  if (PUBLIC_AUTH_PATHS.has(req.path)) return next();
+  // Sem sessão autenticada não há estado para proteger (SameSite=lax).
   if (!req.session || !req.session.userId) return next();
   const expected = req.session.csrfToken || '';
   const provided = req.get('x-csrf-token') || '';

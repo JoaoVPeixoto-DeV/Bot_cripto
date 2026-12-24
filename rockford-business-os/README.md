@@ -111,7 +111,7 @@ server.js            bootstrap (DB → seed → Express)
 src/                 config, db, seed, validation, auth, routes/ (1 por módulo)
 public/              11 páginas .html (multi-página: sidebar abre página real)
                      css/main.css · js/ (shell, api, utils, components, views/)
-tests/api.test.js + clean-seed.test.js    37 testes automatizados
+tests/api.test.js + clean-seed.test.js    38 testes automatizados
 docs/arquitetura.md  análise, decisões, schema, riscos
 ```
 
@@ -138,5 +138,5 @@ A arquitetura completa está em [`docs/arquitetura.md`](docs/arquitetura.md).
   (opera os módulos). Não há permissões finas por módulo.
 - **Pesquisa de design do Pinterest**: o site bloqueou a leitura (HTTP 403); a
   referência visual usou Vercel, Apple e Figma (além de Linear/Stripe/Attio).
-- Testes cobrem a **API** (37 testes); não há testes E2E do navegador (a UI foi
+- Testes cobrem a **API** (38 testes); não há testes E2E do navegador (a UI foi
   verificada por inspeção de sintaxe/HTML e requisições HTTP reais).

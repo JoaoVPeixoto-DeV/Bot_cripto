@@ -56,7 +56,7 @@
       <p class="muted" style="margin:0 0 20px">Informe o e-mail cadastrado. Se ele existir, geraremos um link de redefinição válido por 1 hora.</p>
       <div class="login-error" id="forgotMsg" role="alert"></div>
       <div id="forgotResult" style="display:none;margin-bottom:14px">
-        <p class="muted small" style="margin:0 0 8px">Modo de desenvolvimento: o link gerado aparece abaixo (em produção ele seria enviado por e-mail).</p>
+        <p class="muted small" style="margin:0 0 8px">Link de teste (apenas em desenvolvimento, sem envio por e-mail):</p>
         <p style="margin:0;word-break:break-all"><a href="#" id="resetLink"></a></p>
       </div>
       <form id="forgotForm" novalidate>
@@ -123,9 +123,16 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const token = new URLSearchParams(location.search).get('token');
-    if (token) showReset(token);
-    else showLogin();
+    if (token) { showReset(token); return; }
+    // Já autenticado? Não mostrar login (e não deixar a tela pública
+    // disparar POSTs sem CSRF com cookie de sessão ativo).
+    try {
+      await RB.api.get('/auth/me');
+      location.replace('/dashboard.html');
+      return;
+    } catch { /* sem sessão: segue para o formulário de login */ }
+    showLogin();
   });
 })();
