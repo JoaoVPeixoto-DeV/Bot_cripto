@@ -110,9 +110,12 @@ router.post('/forgot-password', resetRateLimit, async (req, res) => {
   const resetUrl = `${base.replace(/\/$/, '')}/login.html?token=${token}`;
 
   const sent = await sendPasswordResetEmail({ to: email, name: user.name, resetUrl });
-  if (!sent && !config.isProduction) {
-    // Apenas fora de produção: devolve o link para teste local.
-    payload.resetUrl = resetUrl;
+  if (!sent) {
+    // Sem SMTP: o link NÃO vai na resposta de produção (evitaria vazamento).
+    // Fallback do responsável pelo deploy: o link fica apenas nos logs do
+    // servidor (privados) para recuperação manual, válido por 1h.
+    console.warn('[auth] E-mail de redefinição não enviado (SMTP não configurado). Link de recuperação (1h):', resetUrl);
+    if (!config.isProduction) payload.resetUrl = resetUrl;
   }
   return res.json(payload);
 });
