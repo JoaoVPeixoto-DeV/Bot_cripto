@@ -22,6 +22,12 @@ function createTransporter() {
     port: config.mail.port,
     secure: config.mail.secure,
     auth: { user: config.mail.user, pass: config.mail.pass },
+    // Timeouts curtos de propósito: sem eles, um SMTP que aceita a conexão
+    // mas não responde deixa a requisição pendurada por minutos e a tela
+    // fica presa em "Gerando…". Com isso, no máximo ~23s no pior caso.
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 15000,
   });
 }
 

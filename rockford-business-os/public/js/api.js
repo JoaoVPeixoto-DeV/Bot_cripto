@@ -6,6 +6,11 @@
 /* Cliente HTTP da API. Lança { status, error, fields } em caso de erro. */
 window.RB = window.RB || {};
 
+// Timeout global: nenhuma requisição fica pendurada para sempre (ex.:
+// cold start do Render free ou SMTP travado). 30s é folgado para todas
+// as operações deste sistema, que respondem em milissegundos.
+const REQUEST_TIMEOUT_MS = 30000;
+
 RB.api = {
   async request(method, path, body) {
     const opts = { method, credentials: 'same-origin', headers: {} };
@@ -16,11 +21,19 @@ RB.api = {
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    opts.signal = controller.signal;
     let res;
     try {
       res = await fetch('/api' + path, opts);
     } catch (e) {
+      if (e && e.name === 'AbortError') {
+        throw { status: 0, error: 'O servidor demorou para responder. Tente novamente.' };
+      }
       throw { status: 0, error: 'Sem conexão com o servidor. Verifique se ele está rodando.' };
+    } finally {
+      clearTimeout(timer);
     }
     if (res.status === 204) return null;
     const data = await res.json().catch(() => ({}));
