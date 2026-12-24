@@ -10,7 +10,7 @@ const U = RB.utils;
 
 function clientFormFields(c) {
   const v = (k) => U.esc(c ? c[k] ?? '' : '');
-  const opt = (map, cur) => Object.entries(map).map(([x, l]) => `<option value="${x}" ${x === cur ? 'selected' : ''}>${U.esc(l)}</option>`).join('');
+  const opt = (list, cur) => list.map((x) => `<option value="${x}" ${x === cur ? 'selected' : ''}>${U.esc(U.label(list === U.clientStatus ? U.clientStatus : { instagram: 'Instagram', indicacao: 'Indicação', google: 'Google', feira: 'Feira / evento', outro: 'Outro' }, x))}</option>`).join('');
   return `
     <div class="form-row">
       <div class="field"><label for="f-name">Nome *</label><input id="f-name" name="name" value="${v('name')}" required><span class="err"></span></div>
@@ -46,7 +46,7 @@ RB.views.clientes = {
         </div>
         <select class="select" id="statusFilter" aria-label="Filtrar por status">
           <option value="">Todos os status</option>
-          ${Object.entries(U.clientStatus).map(([s, l]) => `<option value="${s}">${l}</option>`).join('')}
+          ${U.clientStatus.map((s) => `<option value="${s}">${U.label(U.clientStatus, s)}</option>`).join('')}
         </select>
       </div>
       <div id="listArea">${RB.components.skeleton(5)}</div>`;

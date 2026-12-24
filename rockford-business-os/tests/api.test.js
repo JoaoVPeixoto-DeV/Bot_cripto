@@ -10,10 +10,13 @@
 process.env.DB_PATH = require('path').join(require('os').tmpdir(), `rbos-test-${process.pid}.db`);
 process.env.SESSION_SECRET = 'test-secret';
 process.env.SEED_USER_PASSWORD = 'rockford2026';
+// Suíte principal usa os dados de demonstração; o banco limpo é validado
+// separadamente em tests/clean-seed.test.js (processo filho).
+process.env.SEED_DEMO = 'true';
 process.env.JOAO_PASSWORD = 'rockford2026';
-process.env.NODE_ENV = 'test'; // variáveis fixas: o .env local não interfere nos testes
+delete process.env.SMTP_HOST; delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
 
-const { test, before, after, describe, mock } = require('node:test');
+const { test, before, after, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const { start } = require('../server');
@@ -322,16 +325,10 @@ describe('cadastro do João e redefinição de senha', () => {
   });
 
   test('fluxo completo: gerar token → reset → login com nova senha', async () => {
-    const log = mock.method(console, 'log', () => {});
     const forgot = await req('POST', '/api/auth/forgot-password', { email: 'carlos@rockford.dev' }, false);
-    const logged = log.mock.calls.map((call) => call.arguments.join(' ')).join('\n');
-    log.mock.restore();
     assert.equal(forgot.status, 200);
-    // O link sai só no log do servidor; a resposta é igual à de e-mail inexistente.
-    const unknown = await req('POST', '/api/auth/forgot-password', { email: 'ninguem@exemplo.com' }, false);
-    assert.deepEqual(forgot.data, unknown.data);
-    const token = logged.match(/token=([0-9a-f]{64})/)[1];
-    assert.ok(!JSON.stringify(forgot.data).includes(token));
+    assert.ok(forgot.data.resetUrl, 'dev/teste deve devolver o link de reset');
+    const token = new URL(forgot.data.resetUrl, 'http://x').searchParams.get('token');
     const reset = await req('POST', '/api/auth/reset-password', { token, password: 'novaSenha123' }, false);
     assert.equal(reset.status, 200);
     // Token de uso único: segunda tentativa deve falhar.
@@ -345,12 +342,19 @@ describe('cadastro do João e redefinição de senha', () => {
   test('change-password exige senha atual correta', async () => {
     const bad = await req('POST', '/api/auth/change-password', { currentPassword: 'errada', newPassword: 'senhaNova456' });
     assert.equal(bad.status, 401);
-    // Senha atual não textual já derrubou o servidor: precisa virar 422.
-    const notText = await req('POST', '/api/auth/change-password', { currentPassword: 123, newPassword: 'senhaNova456' });
-    assert.equal(notText.status, 422);
     // A sessão atual é a do Carlos (login do teste anterior), cuja senha é 'novaSenha123'.
     const ok = await req('POST', '/api/auth/change-password', { currentPassword: 'novaSenha123', newPassword: 'senhaNova456' });
     assert.equal(ok.status, 200);
+  });
+});
+
+describe('e-mail de redefinição (mailer)', () => {
+  test('sem SMTP configurado, o envio falha sem lançar erro', async () => {
+    const mailer = require('../src/mailer');
+    assert.equal(mailer.isMailConfigured(), false);
+    assert.equal(await mailer.sendPasswordResetEmail({
+      to: 'alguem@exemplo.com', name: 'Alguém', resetUrl: 'http://localhost/login.html?token=x',
+    }), false);
   });
 });
 

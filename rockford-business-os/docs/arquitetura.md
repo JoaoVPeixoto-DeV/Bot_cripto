@@ -40,7 +40,8 @@ Sistema interno (não produto para clientes finais) de uma equipe de **3 pessoas
 - **Interface**: SPA em vanilla JS (sem framework), roteamento por hash, views por módulo em `public/js/views/`.
 - **Lógica de negócio**: rotas + `validation.js` (validação server-side) + agregações do dashboard em SQL.
 - **Persistência**: `src/db.js` (schema, conexão, gravação do arquivo). Nenhuma outra camada toca o banco diretamente.
-- **Serviços/segurança**: `src/auth.js` (hash, sessão, `requireAuth`, `requireAdmin`, CSRF); escape de HTML no front; consultas parametrizadas. Papéis: `admin` (administrador inicial: joaoovpeixoto@gmail.com) gerencia usuários; `operador` é o funcionário.
+- **Serviços/segurança**: `src/auth.js` (hash, sessão, `requireAuth`, `requireAdmin`, CSRF); `src/mailer.js` (envio do link de redefinição por SMTP, configurado por `SMTP_*`/`MAIL_FROM`; sem SMTP, o link só volta na resposta em desenvolvimento); escape de HTML no front; consultas parametrizadas. Papéis: `admin` (administrador inicial: joaoovpeixoto@gmail.com) gerencia usuários; `operador` é o funcionário.
+- **Banco inicial**: `src/seed.js` cria, na primeira execução, apenas o administrador (senha via `JOAO_PASSWORD`). Os dados de demonstração (funcionários + 10 clientes, 15 leads, 5 projetos, 20 tarefas, 10 lançamentos, 5 propostas) só entram com `SEED_DEMO=true`.
 - **Configuração**: `src/config.js` lendo `process.env` (porta, segredo de sessão, caminho do DB, senha inicial de seed). Nenhuma credencial em código.
 
 ### Fluxo de navegação

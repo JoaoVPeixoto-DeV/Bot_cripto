@@ -13,13 +13,13 @@ const db = require('./db');
 const config = require('./config');
 const { hashPassword } = require('./auth');
 
-const USERS = [
-  // O administrador inicial é o João; os demais entram como funcionários.
+// Administrador inicial: sempre criado. Os demais usuários e os dados de
+// demonstração só entram com SEED_DEMO=true (padrão: banco limpo, sem exemplos).
+const ADMIN_USER = { name: 'João Peixoto', email: 'joaoovpeixoto@gmail.com', role: 'admin', password: config.joaoPassword };
+const DEMO_USERS = [
   { name: 'Ana Ribeiro', email: 'ana@rockford.dev', role: 'operador' },
   { name: 'Carlos Mendes', email: 'carlos@rockford.dev', role: 'operador' },
   { name: 'Beatriz Lima', email: 'beatriz@rockford.dev', role: 'operador' },
-  // Cadastro exclusivo solicitado: acesso do João (senha via JOAO_PASSWORD).
-  { name: 'João Peixoto', email: 'joaoovpeixoto@gmail.com', role: 'admin', password: config.joaoPassword },
 ];
 
 const CLIENTS = [
@@ -57,18 +57,22 @@ const LEADS = [
 async function seed() {
   const count = db.get('SELECT COUNT(*) AS n FROM users').n;
   if (count > 0) return false;
-  config.requireInProduction(['SEED_USER_PASSWORD', 'JOAO_PASSWORD']);
 
   // Grava o arquivo do banco uma única vez ao final (evita ~100 escritas).
   db.setDeferPersist(true);
   try {
   const userIds = {};
-  for (const u of USERS) {
+  const initialUsers = config.seedDemo ? [ADMIN_USER, ...DEMO_USERS] : [ADMIN_USER];
+  for (const u of initialUsers) {
     // Hash individual: o usuário do João usa JOAO_PASSWORD (se definida).
     const passwordHash = await hashPassword(u.password || config.seedPassword);
-    const r = db.run('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+    const r = db.run('INSERT INTO users (name, email, password_hash, role, active) VALUES (?, ?, ?, ?, 1)',
       [u.name, u.email, passwordHash, u.role]);
     userIds[u.email] = r.lastInsertRowid;
+  }
+  if (!config.seedDemo) {
+    console.log('[seed] Banco limpo criado — apenas o administrador inicial.');
+    return true;
   }
   const [ana, carlos, bia] = [userIds['ana@rockford.dev'], userIds['carlos@rockford.dev'], userIds['beatriz@rockford.dev']];
 
@@ -165,6 +169,7 @@ async function seed() {
     db.setDeferPersist(false);
     db.persist();
   }
+  console.log('[seed] Banco inicializado com dados de demonstração (SEED_DEMO=true).');
   return true;
 }
 

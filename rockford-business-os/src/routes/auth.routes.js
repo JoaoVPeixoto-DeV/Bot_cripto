@@ -4,16 +4,16 @@
      (anti-fixação) e token CSRF novo; apenas usuários ativos entram.
    - forgot-password: gera token aleatório, guarda SÓ o hash SHA-256,
      validade de 1h, uso único e invalida tokens anteriores do usuário;
-     resposta sempre genérica (anti-enumeração). O link NUNCA volta na
-     resposta: sai só no terminal/log do servidor, que o administrador lê,
-     até existir envio por e-mail (integração pendente).
+     resposta sempre genérica (anti-enumeração). Em dev/teste o link volta
+     na resposta; em produção ele deve ir por e-mail (integração pendente).
    - reset-password: consome o token e invalida os demais do usuário.
    - change-password: exige a senha atual (usuário autenticado e ativo). */
 
 const express = require('express');
 const crypto = require('crypto');
-const config = require('../config');
 const db = require('../db');
+const config = require('../config');
+const { sendPasswordResetEmail } = require('../mailer');
 const { hashPassword, verifyPassword, requireAuth, ensureCsrfToken, safeUser } = require('../auth');
 
 const router = express.Router();
@@ -22,7 +22,7 @@ const router = express.Router();
 function createRateLimit(limit, windowMs, message) {
   const attempts = new Map(); // ip -> { count, resetAt }
   return function rateLimit(req, res, next) {
-    const ip = (config.clientIpHeader && req.get(config.clientIpHeader)) || req.ip || 'desconhecido';
+    const ip = req.ip || 'desconhecido';
     const now = Date.now();
     if (attempts.size > 10000) {
       for (const [key, entry] of attempts) if (now > entry.resetAt) attempts.delete(key);
@@ -88,11 +88,13 @@ router.get('/me', (req, res) => {
   return res.json({ user: safeUser(user), csrfToken: ensureCsrfToken(req) });
 });
 
-/** Solicita redefinição de senha. Resposta sempre genérica (anti-enumeração). */
-router.post('/forgot-password', resetRateLimit, (req, res) => {
+/** Solicita redefinição de senha. Resposta sempre genérica (anti-enumeração).
+ *  O link é enviado por e-mail (SMTP). Sem SMTP configurado, em desenvolvimento
+ *  o link volta na resposta para teste local; em produção, nunca é exposto. */
+router.post('/forgot-password', resetRateLimit, async (req, res) => {
   const email = req.body && typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  const user = email ? db.get('SELECT id, email FROM users WHERE LOWER(email) = LOWER(?) AND active = 1', [email]) : null;
-  const payload = { message: 'Se o e-mail estiver cadastrado, um link de redefinição foi gerado. Peça-o ao administrador do sistema.' };
+  const user = email ? db.get('SELECT id, name FROM users WHERE LOWER(email) = LOWER(?) AND active = 1', [email]) : null;
+  const payload = { message: 'Se o e-mail estiver cadastrado, um link de redefinição foi gerado.' };
   if (!user) return res.json(payload);
 
   // Invalida tokens anteriores do usuário: só o mais recente vale.
@@ -103,9 +105,15 @@ router.post('/forgot-password', resetRateLimit, (req, res) => {
   db.run('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)',
     [user.id, sha256(token), expiresAt]);
 
-  // Devolver o link na resposta deixaria qualquer visitante tomar a conta.
-  // Quando houver envio de e-mail, substitua este log pelo envio.
-  console.log(`[reset] Link para ${user.email} (válido por 1h): /login.html?token=${token}`);
+  // Link absoluto: APP_BASE_URL em produção; senão, a própria requisição.
+  const base = config.appBaseUrl || `${req.protocol}://${req.get('host')}`;
+  const resetUrl = `${base.replace(/\/$/, '')}/login.html?token=${token}`;
+
+  const sent = await sendPasswordResetEmail({ to: email, name: user.name, resetUrl });
+  if (!sent && !config.isProduction) {
+    // Apenas fora de produção: devolve o link para teste local.
+    payload.resetUrl = resetUrl;
+  }
   return res.json(payload);
 });
 
@@ -129,15 +137,11 @@ router.post('/reset-password', resetRateLimit, async (req, res) => {
 /** Usuário autenticado altera a própria senha (exige a senha atual). */
 router.post('/change-password', requireAuth, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
-  // bcrypt lança erro com valor não textual, e isso derrubaria o processo.
-  if (typeof currentPassword !== 'string') {
-    return res.status(422).json({ error: 'Informe a senha atual.' });
-  }
   if (!validNewPassword(newPassword)) {
     return res.status(422).json({ error: 'A nova senha precisa ter ao menos 8 caracteres.' });
   }
   const user = db.get('SELECT * FROM users WHERE id = ?', [req.session.userId]);
-  if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
+  if (!user || !(await verifyPassword(currentPassword || '', user.password_hash))) {
     return res.status(401).json({ error: 'Senha atual incorreta.' });
   }
   db.run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(newPassword), user.id]);

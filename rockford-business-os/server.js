@@ -22,7 +22,6 @@ const { ValidationError } = require('./src/validation');
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
 
   app.use(helmet({
     contentSecurityPolicy: {
@@ -45,6 +44,10 @@ function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  // Em produção o app costuma ficar atrás de proxy HTTPS (Render/Heroku):
+  // confiar no X-Forwarded-Proto para que `req.secure` seja true e o
+  // cookie de sessão Secure seja emitido.
+  if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.use(session({
     secret: config.sessionSecret,
     resave: false,
@@ -52,7 +55,7 @@ function createApp() {
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: config.isProduction,
+      secure: process.env.NODE_ENV === 'production',
       maxAge: 8 * 60 * 60 * 1000,
     },
   }));
@@ -110,10 +113,8 @@ function createApp() {
 }
 
 async function start(port = config.port) {
-  config.requireInProduction(['SESSION_SECRET']);
   await db.init();
-  const seeded = await seed();
-  if (seeded) console.log('[seed] Banco inicializado com dados de demonstração.');
+  await seed(); // Já registra o que foi criado (admin ou demonstração).
   const app = createApp();
   const server = app.listen(port, () => {
     console.log(`[rockford] Servidor em http://localhost:${port}`);

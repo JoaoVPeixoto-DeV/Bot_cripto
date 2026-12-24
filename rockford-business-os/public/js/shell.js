@@ -76,6 +76,9 @@ RB.shell = {
       <span class="crumb">${U.esc(label)}</span>
       <span class="spacer"></span>
       <button class="btn sm ghost" id="changePassBtn">Alterar senha</button>
+      <button class="icon-btn topbar-logout" id="topLogoutBtn" aria-label="Sair" title="Sair">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
       <span class="muted small topbar-user">${U.esc(user.name)}</span>`;
 
     const sidebar = document.getElementById('sidebar');
@@ -84,10 +87,13 @@ RB.shell = {
     document.getElementById('hamb').addEventListener('click', () => toggle(!sidebar.classList.contains('open')));
     scrim.addEventListener('click', () => toggle(false));
     sidebar.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => toggle(false)));
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
+    const doLogout = async () => {
       await RB.api.post('/auth/logout').catch(() => {});
       location.replace('/login.html');
-    });
+    };
+    document.getElementById('logoutBtn').addEventListener('click', doLogout);
+    const topLogout = document.getElementById('topLogoutBtn');
+    if (topLogout) topLogout.addEventListener('click', doLogout);
     document.getElementById('changePassBtn').addEventListener('click', () => RB.shell.openChangePassword());
 
     // Despacha a view da página.
