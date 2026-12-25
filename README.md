@@ -195,6 +195,19 @@ leads podem aparecer como `pipeline` (apelido histórico imutável) — o filtro
 - **Usuários de demonstração pela coluna `users.is_demo`** (migração aditiva; identificação nunca por e-mail): contas reais nunca são excluídas pela limpeza — mesmo com e-mail conhecido de demo; contas demo continuam identificáveis após renomeação; referência real (projeto/tarefa/lead/evento) protege aquele usuário, sem bloquear os demais.
 - **Filtros do calendário validados**: categoria/status/enum, responsável inteiro, pesquisa ≤120, datas (inexistentes como 31/02 → 422) em America/Sao_Paulo e intervalo `from ≤ to` — inválido → 422 com o campo apontado.
 
+### V2.1.1 — refinamentos de UI (skill rockford-design-engineer)
+- **Novo tema aplicado**: paleta "Obsidiana & Azul Gelo" da skill substitui o laranja (acento `#38BDF8`), com glassmorphism contido no chrome.
+- **Fim da "pílula âmbar vazia"**: o banner de lembretes só aparece QUANDO há lembrete real; o estado oculto agora sobrescreve explicitamente o `display:flex` (antes, o estilo de autor anulava o `hidden` e desenhava uma oval vazia no topo de todas as páginas).
+- **Atividade e Usuários são do administrador**: saem do menu dos funcionários (inclusive o grupo Administração) e URLs diretas recebem tela de "Acesso restrito". A API segue disponível para o Dashboard (que consome o feed honestamente).
+- **Números tabulares** (`.num-tabular`) nos KPIs e chips de estatística — dígitos alinhados em coluna.
+
+### Tema claro/escuro com animação (V2.1.2)
+- **Alternador no topbar** (comum a todas as páginas, desktop e mobile): sol/lua com morph de `transform/opacity` (~220ms).
+- **Preferência persistida** (`localStorage` `rb.theme`) e aplicada por script anti-flash no `<head>` de cada página — **sem flash** ao navegar.
+- **Animação da troca em 3 caminhos leves** (skill: USABILIDADE > EFEITOS): View Transitions (crossfade composto) quando disponível; fallback de opacidade do body (~180ms, só `opacity`); `prefers-reduced-motion` troca instantaneamente.
+- **Tema claro "Névoa & Azul Profundo"**: mesma estrutura 60-30-10; acento escurecido (`#0284C7`) para contraste AA, texto dentro do acento branco, chrome translúcido por variáveis e `color-scheme` trocando controles nativos.
+- O tema padrão é o **escuro** (identidade Obsidiana & Azul Gelo).
+
 ### Identidade visual
 Tema **dark premium** com acento **laranja** usado com moderação (ações
 primárias, marca, foco), estados semânticos discretos e tipografia/hierarquia
@@ -208,7 +221,7 @@ server.js            bootstrap (DB → seed → Express)
 src/                 config, db, seed, validation, auth, routes/ (1 por módulo)
 public/              páginas HTML multi-página (sidebar abre página real)
                      css/main.css · js/ (shell, api, utils, components, views/)
-tests/                 157 testes automatizados (API, contrato, demo, permissões, front, regressões)
+tests/                 179 testes automatizados (API, contrato, demo, permissões, UI/design system, tema, regressões)
 docs/arquitetura.md  análise, decisões, schema, riscos
 ```
 
@@ -234,5 +247,5 @@ A arquitetura completa está em [`docs/arquitetura.md`](docs/arquitetura.md).
   (opera os módulos). Não há permissões finas por módulo.
 - **Pesquisa de design do Pinterest**: o site bloqueou a leitura (HTTP 403); a
   referência visual usou Vercel, Apple e Figma (além de Linear/Stripe/Attio).
-- Testes cobrem a **API, contratos, permissões e regressões** (157 executados pela suíte `npm test`, que descobre os 8 arquivos de `tests/` via `node --test tests/` — compatível com Node 20.20.2); não há testes E2E no
+- Testes cobrem a **API, contratos, permissões e regressões** (179 executados pela suíte `npm test`, que descobre os 8 arquivos de `tests/` via `node --test tests/` — compatível com Node 20.20.2); não há testes E2E no
   navegador. A interface foi verificada por sintaxe, HTML e requisições HTTP.

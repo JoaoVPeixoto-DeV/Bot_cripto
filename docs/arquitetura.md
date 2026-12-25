@@ -125,7 +125,7 @@ rockford-business-os/
 │       ├── components.js     # modal, confirm, toast, empty, skeleton
 │       └── views/            # dashboard, clientes, prospeccao, projetos,
 │                              # financeiro, tarefas, propostas
-├── tests/                     # 157 testes: API, contrato, demo, permissões, front, regressões
+├── tests/                     # 179 testes: API, contrato, demo, permissões, UI/design system, tema, regressões
 └── docs/arquitetura.md        # este documento
 ```
 

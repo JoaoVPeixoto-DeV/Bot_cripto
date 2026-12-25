@@ -24,7 +24,7 @@ RB.views.dashboard = {
     // KPI com contagem animada: data-count + data-format (brl | int | pct).
     const kpi = (label, count, format, sub) => `
       <div class="kpi"><div class="label">${U.esc(label)}</div>
-      <div class="value" data-count="${count}" data-format="${format}">0</div><div class="sub">${sub || ''}</div></div>`;
+      <div class="value num-tabular" data-count="${count}" data-format="${format}">0</div><div class="sub">${sub || ''}</div></div>`;
 
     // Gráfico de barras agrupado (SVG, sem biblioteca externa):
     // receita (laranja, cor da marca) × despesa (cinza) nos últimos 6 meses.
@@ -38,7 +38,7 @@ RB.views.dashboard = {
       return `<g>
         <rect class="chart-bar" x="${x}" y="${136 - rh}" width="20" height="${rh}" rx="4" fill="var(--accent)" style="transition-delay:${idx * 60}ms">
           <title>${label} — receita: ${U.fmtBRL(s.receita)}</title></rect>
-        <rect class="chart-bar" x="${x + 24}" y="${136 - dh}" width="20" height="${dh}" rx="4" fill="#5b6878" style="transition-delay:${idx * 60 + 90}ms">
+        <rect class="chart-bar" x="${x + 24}" y="${136 - dh}" width="20" height="${dh}" rx="4" fill="#64748B" style="transition-delay:${idx * 60 + 90}ms">
           <title>${label} — despesa: ${U.fmtBRL(s.despesa)}</title></rect>
         <text x="${x + 22}" y="156" fill="#97a1b1" font-size="11" text-anchor="middle">${monthNames[s.month.slice(5)]}</text>
       </g>`;
@@ -59,7 +59,7 @@ RB.views.dashboard = {
       ['Hoje', stats.today], ['Na semana', stats.week],
       ['Tarefas concluídas hoje', stats.tasks_completed_today], ['Tarefas concluídas na semana', stats.tasks_completed_week],
       ['Pessoas ativas na semana', stats.active_users_week],
-    ].map(([label, value]) => `<div class="stat-chip"><span class="stat-value">${Number(value) || 0}</span><span class="small muted">${U.esc(label)}</span></div>`).join('');
+    ].map(([label, value]) => `<div class="stat-chip"><span class="stat-value num-tabular">${Number(value) || 0}</span><span class="small muted">${U.esc(label)}</span></div>`).join('');
 
     const feed = (data.activity || []).map((item) => `
       <div class="activity-item">
@@ -126,7 +126,7 @@ RB.views.dashboard = {
           </div>
           <p class="small muted" style="margin:8px 0 0">
             <span style="color:var(--accent)">■</span> Receita recebida &nbsp;
-            <span style="color:#5b6878">■</span> Despesa paga
+            <span style="color:#64748B">■</span> Despesa paga
           </p>
         </div>
         <div class="card">

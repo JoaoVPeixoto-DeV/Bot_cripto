@@ -1,36 +1,99 @@
 /* Rockford Business OS — Design system
-   Dark premium: fundo grafite profundo, superfícies em camadas, acento
-   LARANJA usado com moderação (ações primárias, marca e foco), estados
-   semânticos (verde/âmbar/vermelho/azul-informativo). Sem gradientes
-   decorativos e sem glassmorphism. Legibilidade primeiro. */
+   ENTERPRISE DARK PREMIUM — "Obsidiana & Azul Gelo" (skill
+   rockford-design-engineer): superfícies em azul-ardósia profundo (nunca
+   preto puro), elevação por degraus de cor opaca, texto off-white e UM
+   acento azul claro (#38BDF8) reservado a CTA primário, item ativo, foco,
+   links e séries principais. Estados semânticos dessaturados. Glassmorphism
+   RESTRICTO ao chrome da interface (topbar, modal, toast) — nunca em cards
+   longos de rolagem (fluidez). Distribuição 60-30-10. */
 
 :root{
-  --bg:#0b0d10;
-  --bg-2:#10131a;
-  --panel:#14181f;
-  --panel-2:#191e27;
-  --border:#242a34;
-  --border-soft:#1d232d;
-  --text:#e8ebf0;
-  --muted:#97a1b1;
-  --faint:#6b7686;
-  --accent:#f97316;
-  --accent-hover:#ea6a0d;
-  --accent-dim:rgba(249,115,22,.13);
-  --info:#60a5fa;
-  --info-dim:rgba(96,165,250,.13);
-  --green:#3ecf8e;
-  --green-dim:rgba(62,207,142,.13);
-  --amber:#e8b339;
-  --amber-dim:rgba(232,179,57,.13);
-  --red:#ef6461;
-  --red-dim:rgba(239,100,97,.13);
+  color-scheme:dark; /* datepickers, selects e scrollbars no tema escuro */
+
+  /* 60% Canvas e áreas recuadas */
+  --bg:#0B0F16;
+  --bg-2:#0E131B;
+
+  /* 30% Elevação opaca (cards/sidebar/topbar; evitar rgba em cards longos) */
+  --panel:#121822;
+  --panel-2:#18202D;
+  --border:#2E3A4D;
+  --border-soft:#1F2937;
+
+  /* Tipografia off-white (contraste >= 4.7:1 sobre --panel-2) */
+  --text:#E6ECF5;
+  --muted:#9AA8BC;
+  --faint:#7C8B9F;
+
+  /* 10% Acento Azul Claro — papel único e restrito */
+  --accent:#38BDF8;
+  --accent-hover:#7DD3FC;
+  --accent-text:#07131D;              /* texto DENTRO do acento (nunca branco) */
+  --accent-dim:rgba(56,189,248,.12);
+  --accent-border:rgba(56,189,248,.28);
+  --info:#38BDF8;
+  --info-dim:rgba(56,189,248,.12);
+
+  /* Semânticas dessaturadas (somente status/alertas/severidade) */
+  --green:#34D399;
+  --green-dim:rgba(52,211,153,.12);
+  --amber:#FBBF24;
+  --amber-dim:rgba(251,191,36,.12);
+  --red:#F87171;
+  --red-dim:rgba(248,113,113,.12);
+
+  /* Camadas e raios */
   --radius:10px;
-  --radius-sm:7px;
+  --radius-sm:6px;
   --sidebar-w:248px;
   --topbar-h:57px;
   --shadow:0 12px 32px rgba(0,0,0,.45);
+  /* Chrome translúcido (glass) — valores por tema; cards permanecem opacos */
+  --chrome-topbar:rgba(14,19,27,.72);
+  --chrome-overlay:rgba(4,6,9,.62);
+  --chrome-modal:rgba(18,24,34,.94);
+  --chrome-modal-blur:rgba(18,24,34,.86);
+  --chrome-toast:rgba(24,32,45,.9);
+  --chrome-scrim:rgba(4,6,9,.6);
+  --hover-shadow:0 8px 20px rgba(0,0,0,.35);
   font-variant-numeric:tabular-nums;
+}
+
+/* ===== TEMA CLARO — "Névoa & Azul Profundo" (contraparte da Obsidiana) =====
+   Mesma estrutura 60-30-10 e papel do acento; azul escurecido para
+   contraste AA em fundo claro (texto dentro do acento vira branco). */
+[data-theme='light']{
+  color-scheme:light;
+  --bg:#F5F7FA;
+  --bg-2:#EEF2F7;
+  --panel:#FFFFFF;
+  --panel-2:#F2F6FA;
+  --border:#C9D4E2;
+  --border-soft:#DFE6EE;
+  --text:#0E1726;
+  --muted:#44546A;
+  --faint:#5D6F85;
+  --accent:#0284C7;
+  --accent-hover:#0369A1;
+  --accent-text:#FFFFFF;
+  --accent-dim:rgba(2,132,199,.10);
+  --accent-border:rgba(2,132,199,.30);
+  --info:#0284C7;
+  --info-dim:rgba(2,132,199,.10);
+  --green:#059669;
+  --green-dim:rgba(5,150,105,.10);
+  --amber:#B45309;
+  --amber-dim:rgba(180,83,9,.12);
+  --red:#DC2626;
+  --red-dim:rgba(220,38,38,.10);
+  --shadow:0 12px 28px rgba(15,23,42,.14);
+  --hover-shadow:0 8px 18px rgba(15,23,42,.12);
+  --chrome-topbar:rgba(255,255,255,.74);
+  --chrome-overlay:rgba(15,23,42,.38);
+  --chrome-modal:rgba(255,255,255,.97);
+  --chrome-modal-blur:rgba(255,255,255,.9);
+  --chrome-toast:rgba(255,255,255,.94);
+  --chrome-scrim:rgba(15,23,42,.45);
 }
 
 *{box-sizing:border-box}
@@ -72,7 +135,7 @@ h3{font-size:14px;margin:0}
 }
 .brand{padding:18px 18px 14px;display:flex;align-items:center;gap:10px}
 .brand-mark{
-  width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;
+  width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--accent-text);
   display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em;flex:0 0 32px;
 }
 .brand-name{font-weight:800;letter-spacing:.14em;font-size:14px;line-height:1.1}
@@ -102,8 +165,11 @@ h3{font-size:14px;margin:0}
 .topbar-logout{display:none}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{
-  height:var(--topbar-h);border-bottom:1px solid var(--border);background:rgba(11,13,16,.85);
-  backdrop-filter:blur(8px);position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:0 22px;
+  /* Glass: chrome translúcido sobre o conteúdo (nunca em cards longos) */
+  height:var(--topbar-h);border-bottom:1px solid var(--border-soft);
+  background:var(--chrome-topbar);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:0 22px;
 }
 .hamb{display:none;background:none;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text)}
 .topbar .crumb{color:var(--faint);font-size:13px}
@@ -120,13 +186,13 @@ h3{font-size:14px;margin:0}
 }
 .btn:hover{background:var(--panel-2);text-decoration:none}
 .btn:active{transform:scale(.98)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
 .btn.primary:hover{background:var(--accent-hover)}
 .btn.danger{color:var(--red);border-color:rgba(239,100,97,.4)}
 .btn.danger:hover{background:var(--red-dim)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
 .btn.ghost:hover{color:var(--text);background:var(--panel)}
-.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:var(--radius-sm)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .field{margin-bottom:13px}
 .field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
@@ -165,9 +231,9 @@ tbody tr:hover{background:var(--panel-2)}
 /* ---------- Pills / badges ---------- */
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
 .pill i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.pill.blue{color:var(--info);border-color:rgba(96,165,250,.35);background:var(--info-dim)}
+.pill.blue{color:var(--info);border-color:var(--accent-border);background:var(--info-dim)}
 .pill.green{color:var(--green);border-color:rgba(62,207,142,.35);background:var(--green-dim)}
-.pill.amber{color:var(--amber);border-color:rgba(232,179,57,.35);background:var(--amber-dim)}
+.pill.amber{color:var(--amber);border-color:rgba(251,191,36,.35);background:var(--amber-dim)}
 .pill.red{color:var(--red);border-color:rgba(239,100,97,.35);background:var(--red-dim)}
 .pill.gray{color:var(--muted)}
 .score{font-weight:800;font-size:12px;padding:3px 8px;border-radius:7px;background:var(--panel-2);border:1px solid var(--border)}
@@ -199,15 +265,16 @@ tbody tr:hover{background:var(--panel-2)}
 .k-card select{width:100%;margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:6px 8px;font-size:12.5px}
 
 /* ---------- Modal / toast / confirm ---------- */
-.overlay{position:fixed;inset:0;background:rgba(4,6,9,.66);display:grid;place-items:center;z-index:200;padding:18px}
-.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow)}
+.overlay{position:fixed;inset:0;background:var(--chrome-overlay);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:200;padding:18px}
+.modal{background:var(--chrome-modal);border:1px solid var(--border);border-radius:14px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.modal{background:var(--chrome-modal-blur)}}
 .modal.wide{max-width:720px}
 .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
 .modal-head h2{margin:0;font-size:17px}
 .modal-body{padding:18px 20px 20px}
 .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px}
 #toasts{position:fixed;top:16px;right:16px;z-index:400;display:flex;flex-direction:column;gap:8px}
-.toast{background:var(--panel-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;padding:11px 14px;box-shadow:var(--shadow);max-width:340px;animation:slideIn .25s ease}
+.toast{background:var(--chrome-toast);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;padding:11px 14px;box-shadow:var(--shadow);max-width:340px;animation:slideIn .25s ease;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .toast.success{border-left-color:var(--green)} .toast.error{border-left-color:var(--red)}
 @keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
 
@@ -254,9 +321,9 @@ tbody tr:hover{background:var(--panel-2)}
 .overlay{animation:overlayIn .2s ease-out both}
 .modal{animation:modalIn .22s cubic-bezier(.22,.9,.28,1) both}
 .k-card{transition:transform .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out}
-.k-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.k-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--hover-shadow)}
 .card{transition:border-color .18s ease-out}
-.card:hover{border-color:#2e3542}
+.card:hover{border-color:var(--border-strong)}
 
 /* ---------- Print (proposta) ---------- */
 @media print{
@@ -278,7 +345,7 @@ tbody tr:hover{background:var(--panel-2)}
   .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow);width:min(248px,86vw);flex-basis:min(248px,86vw)}
   .sidebar.open{transform:none}
   .hamb{display:block}
-  .scrim.show{display:block;position:fixed;inset:0;background:rgba(4,6,9,.6);z-index:55}
+  .scrim.show{display:block;position:fixed;inset:0;background:var(--chrome-scrim);z-index:55}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .content{padding:18px 14px 40px}
   .form-row{grid-template-columns:1fr}
@@ -351,17 +418,17 @@ tbody tr:hover{background:var(--panel-2)}
 .cat-projeto{background:var(--green)}
 .cat-tarefa{background:var(--amber)}
 .cat-interno{background:var(--info)}
-.cal-chip.cat-comercial{background:var(--accent-dim);border-color:rgba(249,115,22,.35)}
+.cal-chip.cat-comercial{background:var(--accent-dim);border-color:rgba(56,189,248,.35)}
 .cal-chip.cat-projeto{background:var(--green-dim);border-color:rgba(62,207,142,.35)}
-.cal-chip.cat-tarefa{background:var(--amber-dim);border-color:rgba(232,179,57,.35)}
-.cal-chip.cat-interno{background:var(--info-dim);border-color:rgba(96,165,250,.35)}
+.cal-chip.cat-tarefa{background:var(--amber-dim);border-color:rgba(251,191,36,.35)}
+.cal-chip.cat-interno{background:var(--info-dim);border-color:rgba(56,189,248,.35)}
 .cal-legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
 .cal-side{display:flex;flex-direction:column;gap:12px}
 .cal-side .card{padding:12px}
 .cal-side-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .cal-side-item{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:7px 8px;cursor:pointer;color:inherit;font-size:13px}
 .cal-side-item:hover{background:var(--panel-2)}
-.warn-card{border-color:rgba(232,179,57,.45);background:var(--amber-dim);padding:12px;margin-bottom:12px}
+.warn-card{border-color:rgba(251,191,36,.45);background:var(--amber-dim);padding:12px;margin-bottom:12px}
 
 /* ===== Atividade (audit) ===== */
 .audit-toolbar{flex-wrap:wrap}
@@ -393,7 +460,14 @@ tbody tr:hover{background:var(--panel-2)}
 .view-switch .btn.primary{background:var(--accent);border-color:var(--accent)}
 .view-switch .btn.ghost:hover{background:var(--panel)}
 
-.reminders-banner{border:1px solid rgba(232,179,57,.4);background:var(--amber-dim);border-radius:var(--radius);padding:10px 12px;margin:14px 28px 0;display:flex;flex-direction:column;gap:8px}
+.reminders-banner{border:1px solid rgba(251,191,36,.4);background:var(--amber-dim);border-radius:var(--radius);padding:10px 12px;margin:14px 28px 0;display:flex;flex-direction:column;gap:8px}
+/* Estado vazio NUNCA aparece: `display:flex` do banner sobrescreve o
+   atributo hidden do navegador (estilo de autor > UA), o que desenhava
+   uma "pílula" âmbar vazia no topo de todas as páginas. */
+.reminders-banner[hidden]{display:none}
+/* Números tabulares (skill rockford-design-engineer): KPIs, estatísticas
+   e valores monetários alinham dígitos em coluna. */
+.num-tabular{font-variant-numeric:tabular-nums}
 .reminder-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:900px){.reminders-banner{margin:12px 14px 0}}
 
@@ -422,3 +496,27 @@ tbody tr:hover{background:var(--panel-2)}
 .cal-agenda-title{font-size:13px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
 .cal-agenda-item{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid var(--border-soft);border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer;color:inherit}
 .cal-agenda-item:hover{background:var(--panel)}
+
+/* Fallback: sem suporte a backdrop-filter, o chrome fica sólido
+   (legibilidade acima do efeito). */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .topbar{background:var(--panel)}
+  .toast{background:var(--panel-2)}
+}
+
+/* ===== Alternador de tema (topbar) e animação da troca =====
+   Skill: USABILIDADE > EFEITOS · DESEMPENHO > ANIMAÇÕES PESADAS —
+   só transform/opacity, curto (~220ms), desligado com reduced-motion. */
+.theme-toggle{display:grid;place-items:center}
+.theme-toggle svg{grid-area:1/1;transition:transform .22s ease,opacity .22s ease}
+html[data-theme='light'] .theme-toggle .ico-moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+html:not([data-theme='light']) .theme-toggle .ico-sun{opacity:0;transform:rotate(90deg) scale(.5)}
+/* Fallback universal (sem View Transitions): mergulho rápido de opacidade
+   do body — apenas opacity, ~180ms. */
+body{transition:opacity .18s ease}
+body.theme-fade{opacity:.35}
+@media (prefers-reduced-motion:reduce){
+  .theme-toggle svg{transition:none}
+  body{transition:none}
+  body.theme-fade{opacity:1}
+}

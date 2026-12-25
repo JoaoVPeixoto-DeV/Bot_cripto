@@ -207,7 +207,7 @@ RB.views.projetos = {
           <h2>Movimentações do projeto</h2>
           ${p.finances.map((f) => `
             <div class="activity-item">
-              <span class="activity-dot" style="background:${f.type === 'receita' ? '#3ecf8e' : '#ef6461'}"></span>
+              <span class="activity-dot" style="background:${f.type === 'receita' ? 'var(--green)' : 'var(--red)'}"></span>
               <div style="flex:1"><div style="font-weight:600">${U.esc(f.description)}</div>
               <div class="small muted">${U.label(U.financeStatus, f.status)} · vence ${U.fmtDate(f.due_date)}</div></div>
               <b class="mono">${U.fmtBRL(f.amount_cents)}</b>
